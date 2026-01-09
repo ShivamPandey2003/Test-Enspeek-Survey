@@ -1,0 +1,103 @@
+<header class="flex items-center justify-between px-2 py-2 bg-gradient-to-t from-primary to-secondary shadow-md">
+  <img src="assets/logo2.png" alt="Chat Bot Image" class="h-12 w-auto">
+  <h1 class="text-2xl font-semibold flex-1 text-center text-white">Conversational Surveys</h1>
+</header>
+
+<div class="chatbot-container container">
+  <div class="chat-container">
+    <div class="messages_box" #messages>
+      <div *ngFor="let msg of chat; let i = index">
+        <ng-container>
+          <div class="bot-message">
+
+            <img src="assets/Bot_img.png" alt="Bot" class="avatar">
+            <div class="d-block">
+              <ng-container *ngIf="msg.currentQues?.staticText">
+                <div class="message-content my-2" appTypingEffect [text]="msg.currentQues.staticText"
+                  (typingCompleted)="msg.staticTextComplete = true" [disableTyping]="msg.fromHistory">
+                  {{ msg.currentQues.staticText }}
+                </div>
+              </ng-container>
+
+              <div class="message-content" *ngIf="msg.staticTextComplete || !msg.currentQues?.staticText">
+                <div class="option_css" [innerHTML]="msg.currentQues.qtext" appTypingEffect
+                  [text]="msg.currentQues.qtext" (typingCompleted)="msg.qtextComplete = true"
+                  [disableTyping]="msg.fromHistory"></div>
+
+                <div *ngIf="msg.qtextComplete && msg.currentQues.qtype == 'multiple-select'"
+                  class="my-1 italic flex items-center gap-2">
+                  <i class="fa-duotone fa-solid fa-circle-info text-lg text-blue-500"></i>
+                  <span appTypingEffect
+                    [text]="'You can use space or comma as a separator while responding through chatbar.'"
+                    (typingCompleted)="msg.disclaimerComplete = true" [disableTyping]="msg.fromHistory">
+                  </span>
+                </div>
+
+                <div class="block my-2 _option_box" *ngIf="msg.qtextComplete">
+                  <ng-container *ngFor="let option of msg.currentQues.qRowOptionList">
+                    <button *ngIf="msg.currentQues.qtype == 'single-select'" type="button"
+                      (click)="selectOption(option.optionText)" [ngClass]="{'selected-class': option.checked, 'highlight-blue': msg.response, 
+                      'disabled-opacity': msg.response}" class="option-button px-4 py-1" [disabled]="msg.response">
+                      {{ option.optionText }}
+                    </button>
+
+                    <button *ngIf="msg.currentQues.qtype == 'multiple-select' && msg.disclaimerComplete" type="button"
+                      (click)="option.checked = !option.checked" [disabled]="i != chat.length - 1"
+                      class="option-button px-4 py-1" [ngClass]="{'selected-class': option.checked, 'highlight-blue': i != chat.length - 1, 
+                      'disabled-opacity': msg.response}">
+                      <span [innerHTML]="option.optionText"></span>
+                    </button>
+                  </ng-container>
+                </div>
+
+                <div *ngIf="msg.currentQues.qtype == 'multiple-select' && msg.disclaimerComplete"
+                  class="d-flex justify-content-end">
+                  <button (click)="selectOption()" type="button" class="btn multi_submit" title="Click to submit"
+                    [disabled]="msg.response">
+                    <i class="fa fa-paper-plane"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="user-message" *ngIf="msg.submitted || msg.response && !msg.loading">
+            <div class="_bot_response">
+              {{ msg.currentQues.qtype === 'multiple-select' ? replaceSymbols(msg.response) : msg.response }}
+            </div>
+          </div>
+
+          <div class="user-message" *ngIf="!msg.submitted && msg.loading">
+            <div class="_bot_response">
+              <div class="typing">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+
+    <div class="form-container">
+      <form class="d-flex" (submit)="userQuestion($event)">
+        <ng-container *ngIf="!chat[chat.length - 1]?.EOS; else disclaimer">
+          <input type="text" #userResInput id="userResInput" [(ngModel)]="userQues" class="form-control me-2 userInput"
+            name="text" placeholder="Type your message..." [disabled]="chat[chat.length - 1]?.EOS" autofocus>
+
+          <button type="submit" class="btn" [disabled]="chat[chat.length - 1]?.EOS">
+            <i class="fa fa-paper-plane"></i>
+          </button>
+        </ng-container>
+        <ng-template #disclaimer>
+          <div class="alert alert-secondary d-flex w-100 mx-auto" role="alert">
+            <i class="fa fa-info-circle pt-1 pe-2"></i>
+            The survey has ended. You may now close this window. Thank you for
+            your participation!
+          </div>
+        </ng-template>
+      </form>
+    </div>
+  </div>
+</div>
