@@ -32,17 +32,36 @@ export class ChatWindowComponent implements OnInit, AfterViewChecked {
     private toastr: ToastrService
   ) { }
 
-  ngOnInit() {
-    this.finalData = this.route.snapshot.queryParams;
-    this.studyId = this.finalData["gear"];
-    this.token = this.finalData["token"];
-    this.ID = this.finalData["ID"];
-    this.surveyId = this.finalData["zone"];
-    if (!this.masterData) {
-      this.masterData = { sessionID: '' };
-    }
+  // ngOnInit() {
+  //   this.finalData = this.route.snapshot.queryParams;
+  //   console.log(this.route.snapshot.queryParams)
+  //   console.log(this.finalData)
+  //   this.studyId = this.finalData["gear"];
+  //   this.token = this.finalData["token"];
+  //   this.ID = this.finalData["ID"];
+  //   this.surveyId = this.finalData["zone"];
+  //   if (!this.masterData) {
+  //     this.masterData = { sessionID: '' };
+  //   }
+  //   this.getChatHistoryOrBot()
+  // }
 
-    this.getChatHistoryOrBot()
+  ngOnInit() {
+    this.route.queryParams.subscribe(params => {
+      console.log('Query Params:', params);
+
+      this.finalData = params;
+      this.studyId = params['gear'];
+      this.token = params['token'];
+      this.ID = params['ID'];
+      this.surveyId = params['zone'];
+
+      if (!this.masterData) {
+        this.masterData = { sessionID: '' };
+      }
+
+      this.getChatHistoryOrBot();
+    });
   }
 
   setFocus() {
