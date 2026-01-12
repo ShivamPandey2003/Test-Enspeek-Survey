@@ -34,6 +34,8 @@ export class ChatWindowComponent implements OnInit, AfterViewChecked {
 
   ngOnInit() {
     this.finalData = this.route.snapshot.queryParams;
+    console.log(this.route.snapshot.queryParams)
+    console.log(this.finalData)
     this.studyId = this.finalData["gear"];
     this.token = this.finalData["token"];
     this.ID = this.finalData["ID"];
@@ -41,7 +43,6 @@ export class ChatWindowComponent implements OnInit, AfterViewChecked {
     if (!this.masterData) {
       this.masterData = { sessionID: '' };
     }
-
     this.getChatHistoryOrBot()
   }
 
