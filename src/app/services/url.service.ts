@@ -29,7 +29,7 @@ export class UrlService {
   // Api urls
   // url = 'https://dev.viewcurry.com/conversational_survey';
   // dev url``
-  url = 'https://dev.viewcurry.com/conv_ai_bot';
+  url = 'https://dev.viewcurry.com/conv_ai_bot_v3';
   // url = "https://querynest.com/conversationai-bot-services";
 
 
